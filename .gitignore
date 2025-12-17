@@ -1,6 +1,36 @@
-# Add this to root .gitignore
+# Environment files
 backend/.env
+.env
+.env.local
+.env.production
+*.env
+
+# Python
 backend/app/__pycache__/
+backend/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.log
+
+# Node/Frontend
 frontend/node_modules/
 frontend/dist/
+node_modules/
+npm-debug.log*
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Security
+*.pem
+*.key
+

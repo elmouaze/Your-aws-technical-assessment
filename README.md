@@ -57,8 +57,7 @@ Your-aws-technical-assessment/
 │   │   ├── models.py       # SQLAlchemy ORM models
 │   │   └── schemas.py      # Pydantic validation schemas
 │   ├── requirements.txt    # Python dependencies
-│   ├── seed_data.sql       # Initial database seed data
-│   └── .env                # Environment variables
+│   └── Dockerfile          # Docker configuration
 │
 └── README.md               # This file
 ```
@@ -116,16 +115,7 @@ sudo service mysql start
 sudo mysql -e "CREATE DATABASE usersdb;"
 sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'rootpassword';"
 
-# Seed the database (15 users including Moroccan names)
-python3 -c "
-from app.database import SessionLocal, engine
-from app.models import Base, User
-
-Base.metadata.create_all(bind=engine)
-db = SessionLocal()
-# (Seed data will be inserted automatically)
-db.close()
-"
+# Tables will be created automatically when backend starts
 
 # Run backend server
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
