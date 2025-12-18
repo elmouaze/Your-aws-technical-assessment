@@ -1,17 +1,11 @@
 services:
-  # MySQL Database Container
   mysql:
     image: mysql:8.0
     container_name: mysql
-    env_file:
-      - .env
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-usersdb}
+    env_file: [.env]
     volumes:
       - mysql_data:/var/lib/mysql
-    networks:
-      - app-network
+    networks: [app-network]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
@@ -20,24 +14,14 @@ services:
       start_period: 30s
     restart: unless-stopped
 
-  # Backend FastAPI Container
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: elmouaze/youraws-backend:1.0.0
     container_name: backend
-    image: mouaze/backend:latest
-    env_file:
-      - .env
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      ENV: ${ENV:-production}
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
+    env_file: [.env]
     depends_on:
       mysql:
         condition: service_healthy
-    networks:
-      - app-network
+    networks: [app-network]
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/"]
@@ -46,21 +30,12 @@ services:
       retries: 3
       start_period: 40s
 
-  # Frontend Nginx Container
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: elmouaze/youraws-frontend:1.0.2
     container_name: frontend
-    image: mouaze/frontend:latest
-    env_file:
-      - .env
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
-    networks:
-      - app-network
+    ports: ["80:80"]
+    depends_on: [backend]
+    networks: [app-network]
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/health"]
@@ -68,12 +43,10 @@ services:
       timeout: 10s
       retries: 3
 
-# Docker network for inter-container communication
 networks:
   app-network:
     driver: bridge
 
-# Persistent volume for MySQL data
 volumes:
   mysql_data:
     driver: local

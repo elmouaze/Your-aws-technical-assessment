@@ -58,159 +58,58 @@ Your-aws-technical-assessment/
 │   │   └── schemas.py      # Pydantic validation schemas
 │   ├── requirements.txt    # Python dependencies
 │   └── Dockerfile          # Docker configuration
-│
-└── README.md               # This file
+# User Management App
+
+A lightweight user CRUD experience with a FastAPI backend, MySQL persistence, and a React + Tailwind frontend served through Nginx. Both services are published as Docker images so the full stack runs anywhere Docker Compose is available.
+
+## Stack Overview
+- Frontend: React 18, Vite, Tailwind CSS, shadcn/ui, served by Nginx.
+- Backend: FastAPI, SQLAlchemy ORM, Pydantic models, Uvicorn ASGI server.
+- Database: MySQL 8.0 with SQLAlchemy migrations handled automatically on boot.
+
+## Published Images
+| Service | Image | Tag |
+| --- | --- | --- |
+| Backend | `elmouaze/youraws-backend` | `1.0.0` |
+| Frontend | `elmouaze/youraws-frontend` | `1.0.2` |
+
+Keep `.env` updated with values that match your database password and allowed CORS origin. At minimum:
+```
+MYSQL_ROOT_PASSWORD=change-me
+MYSQL_DATABASE=users
+MYSQL_USER=admin
+MYSQL_PASSWORD=change-me
+BACKEND_PORT=8000
+FRONTEND_PORT=80
+API_BASE_URL=http://backend:8000
 ```
 
-## 🔌 API Endpoints
+## Running with Docker Compose (local or remote)
+1. Copy `docker-compose.yml` and your `.env` to the target machine.
+2. Ensure Docker Engine and Docker Compose plugin are installed (`docker --version`, `docker compose version`).
+3. Pull and start everything:
+  ```bash
+  docker compose pull
+  docker compose up -d
+  docker compose logs -f
+  ```
+4. Visit `http://localhost` (or the host IP) once the frontend container reports `healthy`.
 
-| Method | Endpoint           | Description          |
-|--------|-------------------|----------------------|
-| GET    | `/api/users`      | Get all users        |
-| GET    | `/api/users/{id}` | Get user by ID       |
-| POST   | `/api/users`      | Create new user      |
-| PUT    | `/api/users/{id}` | Update user          |
-| DELETE | `/api/users/{id}` | Delete user          |
+### Cloud Deployment Checklist
+- Open inbound TCP/80 on the VM firewall / cloud security group.
+- (Optional) Attach a domain + TLS terminator in front of the frontend container.
+- Use `docker compose ps` to confirm all containers are healthy after restarts.
+- Backup the `mysql-data` volume if long-term retention is required.
 
-## 🗄️ Database Schema
+## Useful Endpoints
+- `GET /health` (backend) — readiness probe.
+- `GET /api/users` — list users.
+- Frontend SPA served at `/`.
 
-**Table: users**
-
-| Column       | Type         | Constraints              |
-|--------------|--------------|--------------------------|
-| id           | INTEGER      | PRIMARY KEY, AUTO_INCREMENT |
-| firstname    | VARCHAR(100) | NOT NULL                 |
-| lastname     | VARCHAR(100) | NOT NULL                 |
-| email        | VARCHAR(255) | NOT NULL, UNIQUE         |
-| phone_number | VARCHAR(20)  | NULLABLE                 |
-| title        | VARCHAR(100) | NULLABLE                 |
-| bio          | TEXT         | NULLABLE                 |
-| createdAt    | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP |
-
-## 🛠️ Setup & Installation
-
-### Prerequisites
-- **Node.js** (v18 or higher)
-- **Python** (v3.11 or higher)
-- **MySQL** (v8.0 or higher)
-
-### 1. Clone Repository
-```bash
-git clone https://github.com/elmouaze/Your-aws-technical-assessment.git
-cd Your-aws-technical-assessment
-```
-
-### 2. Backend Setup
-```bash
-cd backend
-
-# Install Python dependencies
-pip install -r requirements.txt
-
-# Configure database (update .env if needed)
-# Default: DATABASE_URL=mysql+pymysql://root:rootpassword@localhost:3306/usersdb
-
-# Start MySQL and create database
-sudo service mysql start
-sudo mysql -e "CREATE DATABASE usersdb;"
-sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'rootpassword';"
-
-# Tables will be created automatically when backend starts
-
-# Run backend server
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Backend will be available at: **http://localhost:8000**
-API docs at: **http://localhost:8000/docs**
-
-### 3. Frontend Setup
-```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-```
-
-Frontend will be available at: **http://localhost:8080**
-
-## 🎯 Features
-
-### User List Page
-- Display all users in a responsive card grid
-- Search and filter functionality
-- Create new user with modal form
-- Click on user to view details
-
-### User Details Page
-- View complete user information
-- Edit user details inline
-- Delete user with confirmation dialog
-- Navigate back to user list
-
-### Form Validation
-- Email format validation
-- Required fields enforcement
-- Real-time error feedback
-- Duplicate email prevention
-
-## 🧪 Testing the Application
-
-### Test Backend API
-```bash
-# Get all users
-curl http://localhost:8000/api/users
-
-# Get specific user
-curl http://localhost:8000/api/users/1
-
-# Create user
-curl -X POST http://localhost:8000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"firstname":"Test","lastname":"User","email":"test@example.com"}'
-```
-
-### Access API Documentation
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
-
-## 🐛 Troubleshooting
-
-### MySQL Connection Issues
-```bash
-# Check if MySQL is running
-sudo service mysql status
-
-# Start MySQL
-sudo service mysql start
-
-# Fix authentication
-sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'rootpassword';"
-```
-
-### Port Already in Use
-```bash
-# Kill process on port 8000 (backend)
-lsof -ti:8000 | xargs kill -9
-
-# Kill process on port 8080 (frontend)
-lsof -ti:8080 | xargs kill -9
-```
-
-### Frontend Not Connecting to Backend
-- Ensure backend is running on port 8000
-- Check Vite proxy configuration in `vite.config.ts`
-- Verify CORS settings in `backend/app/main.py`
-
-## 📝 Environment Variables
-
-### Backend (.env)
-```env
-DATABASE_URL=mysql+pymysql://root:rootpassword@localhost:3306/usersdb
-```
+## Troubleshooting
+- **MySQL not ready**: backend waits for the DB health check; if it keeps crashing, inspect `docker compose logs mysql`.
+- **Frontend API errors**: confirm `API_BASE_URL` points to `http://backend:8000` inside the compose network.
+- **Port already in use**: change `FRONTEND_PORT` in `.env` and re-run `docker compose up -d`.
 
 ## 🔒 Security Notes
 
@@ -228,7 +127,7 @@ DATABASE_URL=mysql+pymysql://root:rootpassword@localhost:3306/usersdb
 
 ## 👨‍💻 Author
 
-Built as part of the youraws technical assessment.
+Built as part of the youraws technical assessment By elmouaze.
 
 ## 📄 License
 

@@ -6,16 +6,19 @@
 
 import { User, CreateUserPayload, UpdateUserPayload } from '@/types/User';
 
-// Backend API URL - requires VITE_API_BASE_URL in production, falls back to relative in dev
+// Backend API URL - optional override via VITE_API_BASE_URL, defaults to same-origin
 const API_BASE_URL = (() => {
   const value = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
 
-  // In production we require an explicit API URL to avoid misrouting calls
-  if (import.meta.env.PROD && !value) {
-    throw new Error('VITE_API_BASE_URL is required in production builds');
+  if (value) {
+    return value.endsWith('/') ? value.slice(0, -1) : value;
   }
 
-  return value ?? '';
+  if (import.meta.env.PROD) {
+    console.warn('[userService] VITE_API_BASE_URL is not set; falling back to same-origin requests.');
+  }
+
+  return '';
 })();
 
 /**
