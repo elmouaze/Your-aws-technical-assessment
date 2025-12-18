@@ -28,7 +28,7 @@ OPENAPI_TAGS = [
 Base.metadata.create_all(bind=engine)
 
 # Environment variables
-ENV = os.getenv("ENV", "development")
+ENV = os.getenv("ENV")
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").split(",")
 
 # Initialize FastAPI
@@ -37,8 +37,7 @@ app = FastAPI(
     description=API_DESCRIPTION,
     version="1.0.0",
     openapi_tags=OPENAPI_TAGS,
-    docs_url="/docs" if ENV == "development" else None,
-    redoc_url="/redoc" if ENV == "development" else None,
+    docs_url="/docs",
 )
 
 # Configure CORS with environment variable
@@ -55,7 +54,8 @@ app.add_middleware(
 def root():
     return {
         "message": "User Management API",
-        "docs": "/docs" if ENV == "development" else None,
+        "environment": ENV,
+        "docs": "/docs",
     }
 
 # GET /users - Get all users

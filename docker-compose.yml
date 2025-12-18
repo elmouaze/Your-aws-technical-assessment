@@ -15,7 +15,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: elmouaze/youraws-backend:1.0.0
+    image: elmouaze/youraws-backend:1.0.2
     container_name: backend
     env_file: [.env]
     depends_on:
@@ -31,7 +31,7 @@ services:
       start_period: 40s
 
   frontend:
-    image: elmouaze/youraws-frontend:1.0.2
+    image: elmouaze/youraws-frontend:1.0.3
     container_name: frontend
     ports: ["80:80"]
     depends_on: [backend]

@@ -70,8 +70,8 @@ A lightweight user CRUD experience with a FastAPI backend, MySQL persistence, an
 ## Published Images
 | Service | Image | Tag |
 | --- | --- | --- |
-| Backend | `elmouaze/youraws-backend` | `1.0.0` |
-| Frontend | `elmouaze/youraws-frontend` | `1.0.2` |
+| Backend | `elmouaze/youraws-backend` | `1.0.2` |
+| Frontend | `elmouaze/youraws-frontend` | `1.0.3` |
 
 Keep `.env` updated with values that match your database password and allowed CORS origin. At minimum:
 ```
@@ -104,6 +104,7 @@ API_BASE_URL=http://backend:8000
 ## Useful Endpoints
 - `GET /health` (backend) — readiness probe.
 - `GET /api/users` — list users.
+- `GET /docs` — FastAPI Swagger UI (interactive testing in any environment).
 - Frontend SPA served at `/`.
 
 ## Troubleshooting
